@@ -29,6 +29,7 @@
     <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12" stroke-width="2.6"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></symbol>
     <symbol id="i-next" viewBox="0 0 24 24"><path d="M6 6l8 6-8 6z" fill="currentColor" stroke="none"/><path d="M18 6v12" stroke-width="2.4"/></symbol>
+    <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></symbol>
     <symbol id="i-up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
     <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
@@ -48,6 +49,10 @@
   <div id="hud" class="hud" role="status" aria-live="polite"></div>
 
   <div id="chrome" class="chrome">
+    <button id="homeShuffle" class="home-shuffle" type="button" aria-label="Включить колыбельные в случайном порядке">
+      <svg aria-hidden="true"><use href="#i-shuffle"/></svg>
+      <span>Слушать вперемешку</span>
+    </button>
     <div class="dock">
       <button id="nowPlaying" class="now-playing" hidden>
         <svg aria-hidden="true"><use href="#i-pause"/></svg>

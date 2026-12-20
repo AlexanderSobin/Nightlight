@@ -466,6 +466,7 @@ function bindSoundPanel() {
   buildChips($('#noiseChips'), NOISES, 'noise');
   renderMusicChipsInPlaylistOrder();
   $('#playBtn').addEventListener('click', () => (engine.playing ? stopSound() : startSound()));
+  $('#homeShuffle').addEventListener('click', startShufflePlaylist);
   $('#nowPlaying').addEventListener('click', () => {
     if (engine.playing) stopSound();
     else if (listening) {
@@ -527,8 +528,8 @@ function renderMusicChipsInPlaylistOrder() {
 // ---------- Плейлист колыбельных ----------
 
 const PLAY_MODE_HINTS = {
-  order: 'Нажмите любую колыбельную — после неё остальные пойдут по порядку плейлиста.',
-  shuffle: 'Колыбельные из плейлиста звучат одна за другой в случайном порядке.',
+  order: 'Колыбельные идут по порядку плейлиста; после последней круг начинается заново.',
+  shuffle: 'Колыбельные идут в случайном порядке без повторов. Когда все сыграют, круг начнётся заново.',
   one: 'Выбранная колыбельная повторяется по кругу.',
 };
 
@@ -566,6 +567,24 @@ function playNext() {
   const current = engine.layers.music.id || settings.music;
   const mode = settings.playMode === 'one' ? 'order' : settings.playMode;
   playMusic(current ? engine.nextAfter(current, mode) : playlistActive()[0] || MELODIES[0].id);
+}
+
+// Кнопка на главном экране с часами: запускает плейлист вперемешку.
+function startShufflePlaylist() {
+  if (!playlistActive().length) {
+    settings.playlistOff = [];
+    persist();
+    renderPlaylist();
+    renderMusicChipsInPlaylistOrder();
+    toast('В плейлисте не было включённых колыбельных — включил все');
+  }
+  if (settings.playMode !== 'shuffle') setPlayMode('shuffle');
+  else syncPlaylist();
+  const list = playlistActive();
+  if (!list.length) return;
+  const current = engine.layers.music.id;
+  const pool = list.length > 1 ? list.filter((id) => id !== current) : list;
+  playMusic(pool[Math.floor(Math.random() * pool.length)]);
 }
 
 function renderPlaylist() {

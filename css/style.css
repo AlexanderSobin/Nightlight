@@ -241,6 +241,48 @@ body.bright-lamp .face-status {
   pointer-events: auto;
 }
 
+/* Кнопка на главном экране: сразу запускает колыбельные вперемешку. */
+.home-shuffle {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: calc(26% + clamp(72px, 25vw, 168px) + 84px);
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 0 20px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.48);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: var(--ink);
+  pointer-events: auto;
+  font-family: var(--display);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: opacity 0.25s ease, visibility 0s linear, background 0.2s ease;
+}
+
+.home-shuffle svg {
+  width: 22px;
+  height: 22px;
+}
+
+.home-shuffle:hover {
+  background: var(--tint);
+}
+
+body.sheet-open .home-shuffle {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.25s ease, visibility 0s linear 0.25s;
+}
+
 .icon-btn {
   display: grid;
   place-items: center;

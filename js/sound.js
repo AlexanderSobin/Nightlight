@@ -693,6 +693,9 @@ export class SoundEngine {
     this.loadUser = null;
     this.playlist = [];
     this.playMode = 'order';
+    // Текущий круг «Вперемешку»: каждая колыбельная играет один раз,
+    // потом порядок перемешивается заново.
+    this.shuffleRound = [];
     this.worker = null;
     this.requests = new Map();
     this.reqId = 0;
@@ -774,6 +777,7 @@ export class SoundEngine {
     const modeChanged = mode !== this.playMode;
     this.playlist = ids;
     this.playMode = mode;
+    this.shuffleRound = [];
     // Сменили режим во время игры — перезапускаем текущую колыбельную в новом режиме.
     const l = this.layers.music;
     if (modeChanged && this.playing && l.id) {
@@ -782,14 +786,47 @@ export class SoundEngine {
     }
   }
 
+  makeShuffleRound(firstId = null, avoidFirst = null) {
+    const round = this.playlist.slice();
+    for (let i = round.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [round[i], round[j]] = [round[j], round[i]];
+    }
+    if (firstId) {
+      const at = round.indexOf(firstId);
+      if (at > 0) round.push(...round.splice(0, at));
+    } else if (avoidFirst && round.length > 1 && round[0] === avoidFirst) {
+      round.push(round.shift());
+    }
+    this.shuffleRound = round;
+    return round;
+  }
+
   nextAfter(id, mode = this.playMode) {
     const list = this.playlist.length ? this.playlist : [id];
     if (mode === 'one') return id;
     if (mode === 'shuffle' && list.length > 1) {
-      const others = list.filter((x) => x !== id);
-      return others[Math.floor(Math.random() * others.length)];
+      const round = this.shuffleRound;
+      const same = round.length === list.length && round.every((x) => list.includes(x));
+      let index = same ? round.indexOf(id) : -1;
+      if (index < 0) {
+        this.makeShuffleRound(id);
+        index = this.shuffleRound.indexOf(id);
+        return this.shuffleRound[index >= 0 ? (index + 1) % this.shuffleRound.length : 0];
+      }
+      if (index < round.length - 1) return round[index + 1];
+      // Круг закончился: начинаем новый, перемешав плейлист заново.
+      this.makeShuffleRound(null, id);
+      return this.shuffleRound[0];
     }
     return list[(list.indexOf(id) + 1) % list.length];
+  }
+
+  // Продолжает ли колыбельная играть следующую из плейлиста (а не зацикливается сама).
+  hasSequence(id) {
+    if (this.playMode === 'one') return false;
+    const list = this.playlist.length ? this.playlist : [id];
+    return list.length > 1 || list[0] !== id;
   }
 
   // Следующая колыбельная (кнопка «Следующая» работает и в режиме «одну по кругу»).
@@ -910,7 +947,7 @@ export class SoundEngine {
       l.wet.gain.setTargetAtTime(wetFor(id), ctx.currentTime, 0.1);
     }
     // Колыбельные идут друг за другом; шум и «одну по кругу» просто зацикливаем.
-    const sequence = layerName === 'music' && this.nextAfter(id) !== id;
+    const sequence = layerName === 'music' && this.hasSequence(id);
     if (sequence) {
       this.queueTune(l, token, buf, id, ctx.currentTime);
       return;
