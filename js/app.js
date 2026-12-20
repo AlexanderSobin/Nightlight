@@ -571,6 +571,12 @@ function playNext() {
 
 // Кнопка на главном экране с часами: запускает плейлист вперемешку.
 function startShufflePlaylist() {
+  // С главного экрана — только колыбельные: шум (в том числе белый) не включаем.
+  if (settings.noise) {
+    settings.noise = null;
+    engine.setLayer('noise', null);
+    persist();
+  }
   if (!playlistActive().length) {
     settings.playlistOff = [];
     persist();
